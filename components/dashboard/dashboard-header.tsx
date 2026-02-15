@@ -1,8 +1,6 @@
 'use client'
 
-import { User } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
-import { useAuth } from '@/lib/auth-context'
 import { useRouter } from 'next/navigation'
 import { IconLogout, IconCalendar } from '@tabler/icons-react'
 import {
@@ -11,19 +9,25 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useClerk, useUser } from '@clerk/nextjs'
 
-interface DashboardHeaderProps {
-    user: User
-}
-
-export function DashboardHeader({ user }: DashboardHeaderProps) {
-    const { logout } = useAuth()
+export function DashboardHeader() {
+    const { user } = useUser()
+    const { signOut } = useClerk()
     const router = useRouter()
 
-    const handleLogout = () => {
-        logout()
-        router.push('/')
+    const handleLogout = async () => {
+        await signOut()
+        router.push('/sign-in')
     }
+
+    if (!user) {
+        return null
+    }
+
+    const displayName = user.fullName || user.firstName || user.username || 'You'
+    const email = user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? ''
+    const initials = `${displayName.charAt(0)}`.toUpperCase()
 
     return (
         <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
@@ -36,13 +40,13 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline" className="rounded-full h-10 w-10 p-0">
-                            {user.name.charAt(0).toUpperCase()}
+                            {initials}
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56">
                         <div className="px-2 py-1.5">
-                            <p className="text-sm font-semibold">{user.name}</p>
-                            <p className="text-xs text-muted-foreground">{user.email}</p>
+                            <p className="text-sm font-semibold">{displayName}</p>
+                            {email ? <p className="text-xs text-muted-foreground">{email}</p> : null}
                         </div>
                         <div className="my-1 border-t" />
                         <DropdownMenuItem onClick={handleLogout} className="text-destructive">

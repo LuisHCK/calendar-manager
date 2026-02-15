@@ -1,44 +1,26 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import { useAuth } from '@/lib/auth-context'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
-import { IconCalendar, IconArrowRight } from '@tabler/icons-react'
+import { IconArrowRight } from '@tabler/icons-react'
+import { useUser } from '@clerk/nextjs'
 
 export default function Home() {
-    const { user } = useAuth()
+    const { isSignedIn, isLoaded } = useUser()
     const router = useRouter()
 
     useEffect(() => {
-        if (user) {
+        if (isLoaded && isSignedIn) {
             router.push('/dashboard')
         }
-    }, [user, router])
+    }, [isLoaded, isSignedIn, router])
 
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted">
-            {/* Header */}
-            <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-                <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <IconCalendar className="h-6 w-6 text-primary" />
-                        <span className="font-bold text-xl">Calendar Manager</span>
-                    </div>
-                    <div className="flex gap-2">
-                        <Link href="/login">
-                            <Button variant="outline">Login</Button>
-                        </Link>
-                        <Link href="/register">
-                            <Button>Get Started</Button>
-                        </Link>
-                    </div>
-                </div>
-            </header>
-
             {/* Main Content */}
-            <main className="flex-1 flex items-center justify-center px-4 py-12">
+            <main className="flex-1 flex items-center justify-center px-4 py-12 pt-24">
                 <div className="text-center max-w-2xl mx-auto">
                     <h1 className="text-4xl md:text-6xl font-bold mb-4 text-balance">
                         Organize Your Schedule Effortlessly
@@ -55,7 +37,7 @@ export default function Home() {
                                 <IconArrowRight className="ml-2 h-4 w-4" />
                             </Button>
                         </Link>
-                        <Link href="/login">
+                        <Link href="/sign-in">
                             <Button size="lg" variant="outline" className="w-full sm:w-auto">
                                 Login
                             </Button>

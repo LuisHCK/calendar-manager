@@ -1,27 +1,26 @@
 'use client'
 
-import { useAuth } from '@/lib/auth-context'
+import { useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { useCalendar } from '@/hooks/use-calendar'
 import { WeekView } from '@/components/calendar/week-view'
 import { EventCountdown } from '@/components/calendar/event-countdown'
-import { DashboardHeader } from '@/components/dashboard/dashboard-header'
 import { ChatbotInterface } from '@/components/chatbot/chatbot-interface'
 
 export default function DashboardPage() {
-    const { user, isLoading: authLoading } = useAuth()
+    const { user, isLoaded, isSignedIn } = useUser()
     const router = useRouter()
     const { weekEvents, nextEventInfo, isLoading: calendarLoading } = useCalendar()
 
     // Check auth
     useEffect(() => {
-        if (!authLoading && !user) {
-            router.push('/login')
+        if (isLoaded && !isSignedIn) {
+            router.replace('/sign-in')
         }
-    }, [user, authLoading, router])
+    }, [isLoaded, isSignedIn, router])
 
-    if (authLoading || calendarLoading) {
+    if (!isLoaded || calendarLoading) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center">
                 <p>Loading...</p>
@@ -29,15 +28,13 @@ export default function DashboardPage() {
         )
     }
 
-    if (!user) {
+    if (!user || !isSignedIn) {
         return null
     }
 
     return (
         <div className="min-h-screen bg-background">
-            <DashboardHeader user={user} />
-
-            <main className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+            <main className="max-w-6xl mx-auto px-6 py-8 space-y-6">
                 {/* Countdown */}
                 <div>
                     <EventCountdown event={nextEventInfo.event} timeString={nextEventInfo.timeString} />

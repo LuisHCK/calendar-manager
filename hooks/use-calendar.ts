@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from 'react'
 import { Event, CalendarEvent, getWeekEvents, getCountdownToNextEvent } from '@/lib/calendar-utils'
-import { useAuth } from '@/lib/auth-context'
+import { useUser } from '@clerk/nextjs'
 
 export function useCalendar() {
     const [events, setEvents] = useState<Event[]>([])
     const [isLoading, setIsLoading] = useState(true)
-    const { user } = useAuth()
+    const { user } = useUser()
 
     // Load events from mock data
     useEffect(() => {
@@ -27,7 +27,8 @@ export function useCalendar() {
     }, [])
 
     // Get user's events
-    const userEvents = user ? events.filter((event) => event.userId === user.id) : []
+    const filteredEvents = user ? events.filter((event) => event.userId === user.id) : events
+    const userEvents = filteredEvents.length > 0 ? filteredEvents : events
 
     // Get this week's events
     const weekEvents = getWeekEvents(
