@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { format, isToday } from 'date-fns'
 import { CalendarEvent } from '@/lib/calendar-utils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { IconClock } from '@tabler/icons-react'
@@ -31,6 +32,13 @@ export function EventCountdown({ event, timeString }: EventCountdownProps) {
         )
     }
 
+    const startDate = event.startDateTime ?? (event.startTime ? new Date(event.startTime) : null)
+    const formattedDate = startDate
+        ? isToday(startDate)
+            ? 'Today'
+            : format(startDate, 'EEEE, MMM d, yyyy')
+        : null
+
     return (
         <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
             <CardHeader>
@@ -42,6 +50,9 @@ export function EventCountdown({ event, timeString }: EventCountdownProps) {
             <CardContent className="space-y-3">
                 <div>
                     <p className="font-semibold text-lg text-balance">{event.title}</p>
+                    {formattedDate && (
+                        <p className="text-sm text-muted-foreground">Scheduled for {formattedDate}</p>
+                    )}
                     <p className="text-2xl font-bold text-primary mt-2">{displayTime}</p>
                 </div>
                 {event.location && (

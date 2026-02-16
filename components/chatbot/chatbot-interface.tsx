@@ -51,9 +51,11 @@ export function ChatbotInterface({ onClose, onEventCreated }: ChatbotInterfacePr
             if (botResponse.action === 'create_event' && botResponse.eventData?.title) {
                 // Simulate delay for better UX
                 await new Promise((resolve) => setTimeout(resolve, 500))
-                addEvent(botResponse.eventData)
+                await addEvent(botResponse.eventData)
                 onEventCreated?.()
             }
+        } catch (error) {
+            console.error('Failed to process chatbot message', error)
         } finally {
             setIsLoading(false)
         }

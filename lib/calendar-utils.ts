@@ -1,14 +1,40 @@
 import { startOfWeek, endOfWeek, eachDayOfInterval, format, isSameDay } from 'date-fns'
 
+export interface EventAttendee {
+    id?: string
+    email: string
+    name?: string | null
+    status?: string | null
+    isOrganizer?: boolean
+}
+
+export interface EventReminder {
+    id?: string
+    minutesBefore: number
+    channel?: string | null
+}
+
 export interface Event {
     id: string
     userId: string
     title: string
-    description: string
-    location: string
+    description?: string | null
+    location?: string | null
     startTime: string
     endTime: string
     color: string
+    category?: string | null
+    status?: string | null
+    timezone?: string | null
+    isAllDay?: boolean
+    recurrenceRule?: string | null
+    recurrenceEndsAt?: string | null
+    recurrenceExceptionDates?: string[]
+    notes?: string | null
+    attendees?: EventAttendee[]
+    reminders?: EventReminder[]
+    createdAt?: string
+    updatedAt?: string
 }
 
 export interface CalendarEvent extends Event {

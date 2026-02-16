@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum AttendeeStatus {
+  NONE
+  GOING
+  TENTATIVE
+  DECLINED
+}
+
+model User {
+  id        String   @id // Clerk user ID
+  email     String?  @unique
+  fullName  String?
+  imageUrl  String?
+  events    Event[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id                      String          @id @default(cuid())
+  userId                  String
+  user                    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                   String
+  description             String?
+  location                String?
+  color                   String?         @default("blue")
+  category                String?         // e.g. meeting, focus, travel
+  status                  EventStatus     @default(SCHEDULED)
+  isAllDay                Boolean         @default(false)
+  startTime               DateTime
+  endTime                 DateTime
+  timezone                String          @default("UTC")
+  recurrenceRule          String?         // RFC 5545 RRULE (e.g. FREQ=WEEKLY;BYDAY=MO)
+  recurrenceEndsAt        DateTime?
+  recurrenceExceptionDates DateTime[] @default([])
+  notes                   String?
+  reminders               Reminder[]
+  attendees               Attendee[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, startTime])
+}
+
+model Reminder {
+  id           String   @id @default(cuid())
+  eventId      String
+  event        Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  minutesBefore Int      @default(15) // minutes before event start
+  channel      String   @default("in_app") // e.g. email, sms, push
+  createdAt    DateTime @default(now())
+}
+
+model Attendee {
+  id        String         @id @default(cuid())
+  eventId   String
+  event     Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  email     String
+  name      String?
+  status    AttendeeStatus @default(NONE)
+  isOrganizer Boolean      @default(false)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([eventId, email])
+}

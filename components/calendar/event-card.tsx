@@ -1,7 +1,6 @@
 'use client'
 
 import { formatTimeRange, CalendarEvent } from '@/lib/calendar-utils'
-import { Button } from '@/components/ui/button'
 import { IconEdit, IconTrash, IconMapPin, IconClock } from '@tabler/icons-react'
 import {
     DropdownMenu,
@@ -27,7 +26,21 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
         red: 'bg-red-100 border-red-300 text-red-900 dark:bg-red-900/30 dark:border-red-700 dark:text-red-200',
     }
 
-    const className = colorClasses[event.color] || colorClasses.blue
+    const pastColorClasses: Record<string, string> = {
+        blue: 'bg-blue-50 border-blue-100 text-blue-500 dark:bg-blue-900/10 dark:border-blue-800 dark:text-blue-400',
+        green: 'bg-green-50 border-green-100 text-green-500 dark:bg-green-900/10 dark:border-green-800 dark:text-green-400',
+        orange: 'bg-orange-50 border-orange-100 text-orange-500 dark:bg-orange-900/10 dark:border-orange-800 dark:text-orange-400',
+        purple: 'bg-purple-50 border-purple-100 text-purple-500 dark:bg-purple-900/10 dark:border-purple-800 dark:text-purple-400',
+        pink: 'bg-pink-50 border-pink-100 text-pink-500 dark:bg-pink-900/10 dark:border-pink-800 dark:text-pink-400',
+        indigo: 'bg-indigo-50 border-indigo-100 text-indigo-500 dark:bg-indigo-900/10 dark:border-indigo-800 dark:text-indigo-400',
+        red: 'bg-red-50 border-red-100 text-red-500 dark:bg-red-900/10 dark:border-red-800 dark:text-red-400',
+    }
+
+    const isPast = event.endDateTime < new Date()
+
+    const className = isPast
+        ? pastColorClasses[event.color] || pastColorClasses.blue
+        : colorClasses[event.color] || colorClasses.blue
 
     return (
         <div

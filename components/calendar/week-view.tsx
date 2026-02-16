@@ -1,38 +1,56 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState, useCallback } from 'react'
 import { format, addWeeks, subWeeks } from 'date-fns'
-import { getWeekDays, formatTimeRange, CalendarEvent } from '@/lib/calendar-utils'
+
+import { getWeekDays, getWeekBounds, CalendarEvent } from '@/lib/calendar-utils'
 import { Button } from '@/components/ui/button'
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import { EventCard } from './event-card'
+import { useCalendarContext } from '@/context/calendar-context'
 
 interface WeekViewProps {
-    events: CalendarEvent[]
     onAddEvent?: () => void
     onEditEvent?: (event: CalendarEvent) => void
     onDeleteEvent?: (eventId: string) => void
 }
 
-export function WeekView({ events, onAddEvent, onEditEvent, onDeleteEvent }: WeekViewProps) {
+export function WeekView({ onEditEvent, onDeleteEvent }: WeekViewProps = {}) {
+    const { weekEvents, refresh: refreshEvents } = useCalendarContext()
     const [currentDate, setCurrentDate] = useState(new Date())
     const weekDays = getWeekDays(currentDate)
 
-    const eventsByDay = weekDays.map((day) => ({
-        day,
-        events: events.filter((event) => {
-            const eventDate = new Date(event.startTime)
-            return (
-                eventDate.getDate() === day.getDate() &&
-                eventDate.getMonth() === day.getMonth() &&
-                eventDate.getFullYear() === day.getFullYear()
-            )
-        }),
-    }))
+    const eventsByDay = useMemo(
+        () =>
+            weekDays.map((day) => ({
+                day,
+                events: weekEvents.filter((event) => {
+                    const eventDate = new Date(event.startTime)
+                    return (
+                        eventDate.getDate() === day.getDate() &&
+                        eventDate.getMonth() === day.getMonth() &&
+                        eventDate.getFullYear() === day.getFullYear()
+                    )
+                }),
+            })),
+        [weekDays, weekEvents],
+    )
 
-    const goToPreviousWeek = () => setCurrentDate(subWeeks(currentDate, 1))
-    const goToNextWeek = () => setCurrentDate(addWeeks(currentDate, 1))
-    const goToToday = () => setCurrentDate(new Date())
+    const updateWeek = useCallback(
+        (getNextDate: (date: Date) => Date) => {
+            setCurrentDate((prev) => {
+                const nextDate = getNextDate(prev)
+                const { start, end } = getWeekBounds(nextDate)
+                refreshEvents({ start, end })
+                return nextDate
+            })
+        },
+        [refreshEvents],
+    )
+
+    const goToPreviousWeek = () => updateWeek((date) => subWeeks(date, 1))
+    const goToNextWeek = () => updateWeek((date) => addWeeks(date, 1))
+    const goToToday = () => updateWeek(() => new Date())
 
     return (
         <div className="space-y-4">
@@ -44,7 +62,7 @@ export function WeekView({ events, onAddEvent, onEditEvent, onDeleteEvent }: Wee
                         {format(weekDays[6], 'MMM d, yyyy')}
                     </h2>
                     <p className="text-sm text-muted-foreground mt-1">
-                        {events.length} event{events.length !== 1 ? 's' : ''} this week
+                        {weekEvents.length} event{weekEvents.length !== 1 ? 's' : ''} this week
                     </p>
                 </div>
                 <div className="flex gap-2">
